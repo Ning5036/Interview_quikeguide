@@ -1,0 +1,313 @@
+<!-- Chosen Palette: Calm Neutral & Blue (bg-neutral-50, text-neutral-800, accent-blue-600) -->
+<!-- Application Structure Plan: Designed as an interactive reference guide. The IA features: 1) Header, 2) Intro + Time Donut Chart (visual summary), 3) Clickable 5-step navigation row, 4) A dynamic "Detail Panel". Clicking a step in the nav updates the panel. This is chosen for a task-oriented user (quick-lookup) over a linear report, making the guide immediately usable and digestible. -->
+<!-- Visualization & Content Choices: Report Info: 5-step interview process. Goal: Organize/Inform. Viz: HTML/Tailwind for the 5-step nav and dynamic detail panel (JS content swapping). Interaction: 'onclick' on nav buttons to update detail panel. Justification: Focuses user on one step at a time. Report Info: Time breakdown (30s, 90s, etc). Goal: Inform. Viz: Chart.js Donut Chart (Canvas). Justification: Provides an immediate visual metaphor for the "5-minute" concept, now showing percentages. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訪談武功秘笈 - 互動實戰手冊</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .nav-button {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-active {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            background-color: #2563eb; 
+            color: #ffffff;
+        }
+        .nav-active .nav-icon {
+            color: #ffffff;
+        }
+        .nav-icon {
+            color: #2563eb;
+            transition: color 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-neutral-50 text-neutral-800 antialiased">
+
+    <div class="container mx-auto max-w-6xl px-4 py-8 md:py-12">
+
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-700 mb-2">🥋 訪談武功秘笈</h1>
+            <p class="text-lg text-neutral-600">互動實戰手冊：五式在手、開口即穩、重點必得</p>
+        </header>
+
+        <section class="mb-12">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="text-neutral-700 space-y-4">
+                    <h2 class="text-2xl font-semibold text-neutral-800">🎯 核心目標：快速上手</h2>
+                    <p class="text-base leading-relaxed">
+                        這套秘笈旨在幫助您在任何訪談情境下（如臨床溝通、醫療安全、事件調查、QI 訪談等），都能在短時間內迅速掌握對話重點、引導發言，並展現專業與同理心。
+                    </p>
+                    <p class="text-base leading-relaxed">
+                        本手冊將五個步驟轉化為互動介面。點擊下方的「五式」按鈕，即可查看該步驟的詳細心法與關鍵句型。右側的圓餅圖則顯示了**建議的時間分配比例**，助您掌控全局節奏。
+                    </p>
+                </div>
+                <div>
+                    <div class="chart-container">
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-neutral-500 mt-2">各招式建議時間分配比例</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2 class="text-2xl font-semibold text-center text-neutral-800 mb-8">五式詳解：點擊查閱</h2>
+
+            <nav id="step-navigation" class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+                <button onclick="showStep(0)" class="nav-button bg-white p-4 rounded-lg shadow-md border border-neutral-200 hover:shadow-lg hover:border-blue-300">
+                    <span class="nav-icon text-3xl">🥋</span>
+                    <span class="block font-semibold mt-2 text-sm md:text-base">第一式：起手式</span>
+                </button>
+                <button onclick="showStep(1)" class="nav-button bg-white p-4 rounded-lg shadow-md border border-neutral-200 hover:shadow-lg hover:border-blue-300">
+                    <span class="nav-icon text-3xl">🔑</span>
+                    <span class="block font-semibold mt-2 text-sm md:text-base">第二式：破風三問</span>
+                </button>
+                <button onclick="showStep(2)" class="nav-button bg-white p-4 rounded-lg shadow-md border border-neutral-200 hover:shadow-lg hover:border-blue-300">
+                    <span class="nav-icon text-3xl">🧱</span>
+                    <span class="block font-semibold mt-2 text-sm md:text-base">第三式：七分步法</span>
+                </button>
+                <button onclick="showStep(3)" class="nav-button bg-white p-4 rounded-lg shadow-md border border-neutral-200 hover:shadow-lg hover:border-blue-300">
+                    <span class="nav-icon text-3xl">👂</span>
+                    <span class="block font-semibold mt-2 text-sm md:text-base">第四式：回音掌</span>
+                </button>
+                <button onclick="showStep(4)" class="nav-button bg-white p-4 rounded-lg shadow-md border border-neutral-200 hover:shadow-lg hover:border-blue-300">
+                    <span class="nav-icon text-3xl">🙏</span>
+                    <span class="block font-semibold mt-2 text-sm md:text-base">第五式：收式</span>
+                </button>
+            </nav>
+
+            <div id="detail-panel" class="bg-white p-6 md:p-8 rounded-lg shadow-lg min-h-[300px]">
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const stepData = [
+            {
+                title: "第一式：起手式",
+                time: "約 11%",
+                subtitle: "鎮定心法：建立安全感",
+                icon: "🥋",
+                content: `
+                    <p class="text-base text-neutral-600 mb-6">目標是讓對方立刻放下戒心，願意分享真實資訊。</p>
+                    <h4 class="text-lg font-semibold text-neutral-800 mb-4">開場三句話：</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <span class="text-blue-600 font-bold text-xl mr-3">1.</span>
+                            <span class="text-neutral-700 text-base">「謝謝您願意分享。」</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-600 font-bold text-xl mr-3">2.</span>
+                            <span class="text-neutral-700 text-base">「今天我們的目標是理解，而不是怪罪。」</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-600 font-bold text-xl mr-3">3.</span>
+                            <span class="text-neutral-700 text-base">「您方便從最前面、或您覺得最重要的地方開始說就好。」</span>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "第二式：破風三問",
+                time: "約 33%",
+                subtitle: "訪談的三把鑰匙：WHAT、WHY、HOW",
+                icon: "🔑",
+                content: `
+                    <p class="text-base text-neutral-600 mb-6">這三問能快速打開事件全貌、邏輯線索與可改善點，涵蓋 90% 的重點。</p>
+                    <div class="space-y-4">
+                        <div>
+                            <span class="inline-block bg-blue-100 text-blue-800 text-sm font-semibold px-3 py-1 rounded-full mb-2">WHAT (客觀事實)</span>
+                            <p class="text-neutral-700">發生了什麼？您當時看到什麼？當時流程怎麼進行？</p>
+                        </div>
+                        <div>
+                            <span class="inline-block bg-green-100 text-green-800 text-sm font-semibold px-3 py-1 rounded-full mb-2">WHY (受訪者視角)</span>
+                            <p class="text-neutral-700">您覺得為什麼會這樣？您認為造成這情況的主要原因是什麼？</p>
+                        </div>
+                        <div>
+                            <span class="inline-block bg-purple-100 text-purple-800 text-sm font-semibold px-3 py-1 rounded-full mb-2">HOW (行為＋建議)</span>
+                            <p class="text-neutral-700">當下您怎麼處理？如果再來一次，您會怎麼做？</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                title: "第三式：七分步法",
+                time: "約 22%",
+                subtitle: "迅速將個人敘述轉為系統問題",
+                icon: "🧱",
+                content: `
+                    <p class="text-base text-neutral-600 mb-6">只問三種事，把「個人失誤」的敘述，引導成真正的「系統問題」分析。</p>
+                    <ul class="space-y-4">
+                        <li class="p-4 bg-neutral-50 rounded-lg">
+                            <strong class="text-neutral-800">2 人 (誰參與？誰受影響？)</strong>
+                            <p class="text-sm text-neutral-600 mt-1">範例：「還有誰在現場？這件事對誰的影響最大？」</p>
+                        </li>
+                        <li class="p-4 bg-neutral-50 rounded-lg">
+                            <strong class="text-neutral-800">2 事 (哪個步驟出問題？)</strong>
+                            <p class="text-sm text-neutral-600 mt-1">範例：「在哪個環節感覺到卡住了？」</p>
+                        </li>
+                        <li class="p-4 bg-neutral-50 rounded-lg">
+                            <strong class="text-neutral-800">3 系統 (為什麼那時候做不到標準流程？)</strong>
+                            <p class="text-sm text-neutral-600 mt-1">範例：「當時是什麼原因讓你無法執行標準SOP？」</p>
+                        </li>
+                    </ul>
+                `
+            },
+            {
+                title: "第四式：回音掌",
+                time: "約 22%",
+                subtitle: "最強心法：Echo & Focus",
+                icon: "👂",
+                content: `
+                    <p class="text-base text-neutral-600 mb-6">當受訪者發言冗長或無重點時，用這招來整理思緒、確認資訊、並將流程拉回主線。</p>
+                    <h4 class="text-lg font-semibold text-neutral-800 mb-4">關鍵行動：重述確認</h4>
+                    <div class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded-r-lg">
+                        <p class="text-lg text-blue-800 font-medium">「您的意思是... [用自己的話重述] ...對嗎？」</p>
+                    </div>
+                    <h4 class="text-lg font-semibold text-neutral-800 mt-6 mb-4">效果：</h4>
+                    <ul class="list-disc list-inside space-y-2 text-neutral-700">
+                        <li>幫對方整理</li>
+                        <li>幫自己確認</li>
+                        <li>幫流程聚焦</li>
+                    </ul>
+                `
+            },
+            {
+                title: "第五式：收式",
+                time: "約 11%",
+                subtitle: "讓訪談高品質結束",
+                icon: "🙏",
+                content: `
+                    <p class="text-base text-neutral-600 mb-6">以專業、尊重與感謝的態度收尾，讓對方感覺有貢獻，沒有心裡陰影。</p>
+                    <h4 class="text-lg font-semibold text-neutral-800 mb-4">收尾三句話：</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <span class="text-blue-600 font-bold text-xl mr-3">1.</span>
+                            <span class="text-neutral-700 text-base">「我們今天已經掌握到重要線索與資訊。」</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-600 font-bold text-xl mr-3">2.</span>
+                            <span class="text-neutral-700 text-base font-bold">（最強補充題）「還有什麼您想要再補充的嗎？」</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-600 font-bold text-xl mr-3">3.</span>
+                            <span class="text-neutral-700 text-base">「謝謝您，這會幫助我們一起讓照護更好。」</span>
+                        </li>
+                    </ul>
+                `
+            }
+        ];
+
+        const navButtons = document.querySelectorAll("#step-navigation button");
+        const detailPanel = document.getElementById("detail-panel");
+
+        function showStep(index) {
+            const data = stepData[index];
+
+            const htmlContent = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                    <div>
+                        <h3 class="text-2xl md:text-3xl font-bold text-blue-700">${data.icon} ${data.title}</h3>
+                        <p class="text-lg text-neutral-500 font-medium">${data.subtitle}</p>
+                    </div>
+                    <span class="text-lg font-semibold bg-neutral-100 text-neutral-700 px-4 py-1 rounded-full mt-4 md:mt-0 self-start md:self-center">📊 建議比例：${data.time}</span>
+                </div>
+                <hr class="my-6">
+                <div>
+                    ${data.content}
+                </div>
+            `;
+
+            detailPanel.innerHTML = htmlContent;
+
+            navButtons.forEach((btn, i) => {
+                btn.classList.toggle("nav-active", i === index);
+            });
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('timeChart').getContext('2d');
+            const timeData = {
+                labels: [
+                    '一. 起手式',
+                    '二. 破風三問',
+                    '三. 七分步法',
+                    '四. 回音掌',
+                    '五. 收式'
+                ],
+                datasets: [{
+                    label: '訪談時間分配 (秒)',
+                    data: [30, 90, 60, 60, 30], 
+                    backgroundColor: [
+                        '#93c5fd', 
+                        '#3b82f6', 
+                        '#60a5fa', 
+                        '#bfdbfe', 
+                        '#dbeafe'  
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 3
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: timeData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const totalTime = 270; 
+                                    const timeInSeconds = context.parsed;
+                                    const percentage = ((timeInSeconds / totalTime) * 100).toFixed(1);
+
+                                    let label = context.label || ''; 
+
+                                    return `${label} (約 ${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.onload = () => {
+            initChart();
+            showStep(0); 
+        };
+    </script>
+</body>
+</html>
